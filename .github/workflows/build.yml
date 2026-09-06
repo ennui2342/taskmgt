@@ -14,6 +14,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
 
     steps:
       - name: Checkout
@@ -68,30 +70,30 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Notify Discord (success)
-        if: success()
+  # Deploy notification — see the "CI deploy notifications" standard in the
+  # global Claude Code instructions.
+  notify:
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          TAG: ${{ needs.build.outputs.tag }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
-          curl -s -X POST "${{ secrets.DISCORD_WEBHOOK }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "embeds": [{
-                "title": "✅ taskmgt deployed",
-                "description": "Image tag `${{ steps.tag.outputs.tag }}` pushed — Flux will reconcile shortly.",
-                "color": 3066993,
-                "footer": { "text": "github.com/ennui2342/taskmgt" }
-              }]
-            }'
-
-      - name: Notify Discord (failure)
-        if: failure()
-        run: |
-          curl -s -X POST "${{ secrets.DISCORD_WEBHOOK }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "embeds": [{
-                "title": "❌ taskmgt build failed",
-                "description": "Push to main failed — no deployment. [View logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})",
-                "color": 15158332,
-                "footer": { "text": "github.com/ennui2342/taskmgt" }
-              }]
-            }'
+          if [ -z "$DISCORD_WEBHOOK" ]; then
+            echo "DISCORD_WEBHOOK not set — skipping notification"
+            exit 0
+          fi
+          if [ "$FAILED" = "true" ]; then
+            payload=$(jq -n --arg url "$RUN_URL" --arg br "$BRANCH" \
+              '{embeds:[{title:"❌ taskmgt build failed",description:("Push to `\($br)` failed — no deployment. [View logs](\($url))"),color:15158332,footer:{text:"github.com/ennui2342/taskmgt"}}]}')
+          else
+            payload=$(jq -n --arg tag "$TAG" \
+              '{embeds:[{title:"✅ taskmgt deployed",description:"Image tag `\($tag)` pushed — Flux will reconcile shortly.",color:3066993,footer:{text:"github.com/ennui2342/taskmgt"}}]}')
+          fi
+          curl -sf -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d "$payload"
