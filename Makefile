@@ -23,9 +23,8 @@ test-api: ## Run API unit tests only
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
 
-install-cli: ## Install the tm CLI and symlink to /usr/local/bin
-	pip3 install -e ".[cli]"
-	ln -sf "$$(python3 -c 'import sysconfig; print(sysconfig.get_path("scripts"))')/tm" /usr/local/bin/tm
+install-cli: ## Install the tm CLI (uv tool bin) + copy the skill to ~/.claude/skills
+	uv tool install --editable ".[cli]"
 	mkdir -p ~/.claude/skills/tm
 	cp skills/SKILL.md ~/.claude/skills/tm/
 	@echo "tm installed: $$(which tm)"

@@ -21,22 +21,33 @@ make install-cli
 Or manually:
 
 ```bash
-pip install -e ".[cli]"
-ln -sf "$(python3 -c 'import sysconfig; print(sysconfig.get_path("scripts"))')/tm" /usr/local/bin/tm
+uv tool install --editable ".[cli]"   # installs `tm` onto uv's tool bin (~/.local/bin)
 ```
 
-## Configuration
+## API endpoint — set this once, don't go hunting for it
+
+The live taskstore is at **`http://tasks.k8s.ecafe.org`**. The CLI's
+compiled-in default (`http://localhost:8081`) is only right for a local dev
+stack — anywhere else it fails with `Connection refused`. Configure the
+endpoint once so every bare `tm` call just works:
+
+**Claude Code (preferred)** — add it to `~/.claude/settings.json` so it's
+set for every session and every tool call:
+
+```json
+{ "env": { "TASK_API_URL": "http://tasks.k8s.ecafe.org" } }
+```
+
+**Plain shell** — add to your shell profile:
 
 ```bash
-# Explicit API target (preferred in agent invocations)
-tm --api http://tasks.k8s.ecafe.org list
-
-# Env var fallback (default: http://localhost:8081)
 export TASK_API_URL=http://tasks.k8s.ecafe.org
-tm list
 ```
 
-All commands accept `--api URL` as the first argument.
+**Per-command override** — `--api URL` as the first argument wins over the
+env var: `tm --api http://tasks.k8s.ecafe.org list`. The examples below use
+the explicit form so they work with nothing configured, but once
+`TASK_API_URL` is set you can drop `--api` entirely.
 
 ---
 
@@ -47,7 +58,7 @@ Tokens are embedded in task text (first line only). Order doesn't matter.
 | Token | Example | Meaning |
 |-------|---------|---------|
 | `!1` `!2` `!3` | `!1` | Priority (1=high, 2=medium, 3=low) |
-| `#tag` | `#research` `#.project-x` | Tag (use `#.name` for project tags) |
+| `#tag` | `#research` `#.project-x` | Tag (use `#.name` for project tags, `#~name` for machine-routing tags — see below) |
 | `@location` | `@desk` `@office` | Location context |
 | `^date` | `^friday` `^2026-04-15` `^tomorrow` | Due date (natural language ok) |
 | `=duration` | `=30m` `=2h` | Estimated duration |
@@ -237,6 +248,49 @@ tm --api http://tasks.k8s.ecafe.org list --filter "+cli.claude-code.$project"
 ```
 
 This gives each project its own task queue. A headless Claude Code agent can start up, inspect its queue, and work through assigned tasks autonomously.
+
+---
+
+## Machine-Readable Tags (`~` prefix)
+
+When a project has an automated pipeline (a nightly orchestrator, a triage bot) that selects and
+routes tasks by tag, keep those routing tags in a separate namespace from ordinary human-facing
+tags: prefix them with `~` (e.g. `#~deploy`, `#~upgrade`, `#~health`). This keeps the tag space a
+human browses uncluttered, and lets a frontend filter `~`-prefixed tags out of normal views once
+the automation is trusted — they're signal for a pipeline, not for a person scanning their list.
+
+**Name the tag after its actual destination, not a vague category.** `#~deploy` (routes to a
+deploy specialist) is a good machine tag; `#~devops` (silently covers two different destinations,
+disambiguated only by some other field) is not — a human glancing at the tag can't tell what it
+does, and neither can whoever's touching the routing logic next. If one machine tag ends up
+covering more than one real destination, split it (worked example below: `#~devops` was split
+into `#~upgrade` and `#~health` once it became clear it always meant one of two different things).
+
+**Always assign the task regardless of whether it's tagged.** Assignment (`+agent`) and routing
+tag are two independent decisions — don't couple them. An unassigned task isn't a safe "don't
+auto-touch this" default, it's just lost: no owner, invisible to any `+agent`-filtered query,
+easy to forget entirely. The tag alone should determine whether a task is auto-routable; the
+assignee should always be set so a human (or the pipeline itself) can at least see what exists.
+
+**Absence of a machine tag, on an otherwise-assigned task, is itself the "no automated route
+exists" signal — don't invent a second tag for that.** If nothing reads a positive "needs a
+human" tag, adding one just adds more clutter for no benefit; a pipeline's own fallback logic
+(when it finds a task with no tag it recognises) already produces the right outcome. This also
+makes a really useful signal visible: if the *same* untagged-but-assigned shape of work keeps
+recurring, that recurrence is the evidence a new machine tag (and a new automated route) is worth
+building — the absence of routing wasn't a dead end, it was the backlog that justified building
+one.
+
+**Worked example** (k8s homelab fleet, `~/projects/k8s`): a nightly orchestrator pulls every task
+assigned to `cli.claude-code.k8s` and routes by tag — `#~deploy` to a deploy specialist,
+`#~upgrade` to a CVE/image-upgrade specialist, `#~health` to a cluster-health specialist. Anything
+assigned but untagged (research tasks, deliberate human-judgment calls, work that's self-contained
+but doesn't fit any *existing* specialist's shape) falls through to a fallback that sets `§wait`
+and notifies a human, rather than being silently skipped or force-fit into the wrong route. The
+old convention here used a single `#devops` tag for two different specialists and a separate
+`#k8s #ops` pair purely to mean "needs a human" — both were dropped 2026-08-19 once it was clear
+neither the shared tag nor the human-signal pair were actually read by anything for their intended
+purpose; splitting to `#~upgrade`/`#~health` and relying on tag-absence instead fixed both.
 
 ---
 
