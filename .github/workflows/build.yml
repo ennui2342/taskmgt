@@ -3,6 +3,9 @@ name: Build and push images
 on:
   push:
     branches: [main]
+  # The Dependabot merge sweep (dependabot.yml) starts this after merging, since a
+  # merge by GITHUB_TOKEN triggers no workflows.
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
