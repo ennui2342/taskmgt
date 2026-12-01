@@ -1,14 +1,22 @@
 FROM python:3.12-slim AS base
 WORKDIR /app
-COPY pyproject.toml .
+# Install exactly what uv.lock pins, so the image matches the lock file and
+# Dependabot's alerts and PRs (which read uv.lock) describe what actually runs.
+# Until 2026-12-01 this was a bare `pip install -e .`, which resolved whatever
+# was newest at build time and left uv.lock unused.
+COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/requirements.txt \
+    && pip install --no-cache-dir -r /tmp/requirements.txt
 COPY src/ src/
 COPY bin/ bin/
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir --no-deps -e .
 ENV PORT=8081
 EXPOSE 8081
 CMD ["python", "-m", "taskapi"]
 
 FROM base AS test
-RUN pip install --no-cache-dir -e ".[test]"
+RUN uv export --frozen --extra test --no-emit-project --no-hashes -o /tmp/requirements-test.txt \
+    && pip install --no-cache-dir -r /tmp/requirements-test.txt
 COPY tests/ tests/
 CMD ["pytest", "tests/api", "-v"]
