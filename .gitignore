@@ -21,3 +21,6 @@ playwright-report/
 
 # OS
 .DS_Store
+
+# Local secrets (DISCORD_WEBHOOK etc.)
+.env
