@@ -30,7 +30,7 @@ export const api = {
     close:  (id, text) => {
       const lines = (text ?? '').split('\n')
       let first = lines[0].replace(/\s*§\S+/g, '').trim() + ' §closed'
-      if (!first.includes('>')) first += ' >web.taskmgt'
+      if (!first.includes('>')) first += ' >web.tm'
       const finalText = [first, ...lines.slice(1)].join('\n')
       return req(`/tasks/${id}`, { method: 'PATCH', ...json({ text: finalText }) })
     },

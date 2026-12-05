@@ -1,4 +1,4 @@
-# taskmgt
+# tm
 
 A task management web app built on the [aswarm](https://github.com/ennui2342/aswarm) task store.
 

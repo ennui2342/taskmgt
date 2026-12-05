@@ -12,7 +12,7 @@ allowed-tools: Bash(tm:*)
 
 ## Installation
 
-From the taskmgt project root:
+From the tm project root (`~/projects/tm`):
 
 ```bash
 make install-cli
@@ -170,7 +170,7 @@ tm add "Analyse dataset +analyst.analyse #.project-x <aswarm.orchestrator.planne
 tm add "Call Alice ^tomorrow =30m ++alice"
 
 # Claude Code agent — always specify provenance using project basename
-tm add "Review PR #dev !1 <cli.claude-code.taskmgt"
+tm add "Review PR #dev !1 <cli.claude-code.tm"
 ```
 
 Returns the created task object (HTTP 201).
@@ -239,8 +239,8 @@ Filters store raw DSL expressions (not base64). Indices are 0-based from `filter
 To assign a task to the Claude Code instance running in a specific project, use `+cli.claude-code.<project>` where `<project>` is `basename $(pwd)`:
 
 ```bash
-# Assign a task to the Claude Code instance in the "taskmgt" project
-tm --api http://tasks.k8s.ecafe.org add "Refactor filter component !2 #dev +cli.claude-code.taskmgt <cli.claude-code.taskmgt"
+# Assign a task to the Claude Code instance in the "tm" project
+tm --api http://tasks.k8s.ecafe.org add "Refactor filter component !2 #dev +cli.claude-code.tm <cli.claude-code.tm"
 
 # A headless agent starting up queries its own queue
 project=$(basename $(pwd))
@@ -300,8 +300,8 @@ purpose; splitting to `#~upgrade`/`#~health` and relying on tag-absence instead 
 
 ```bash
 # Create tasks from emails (Claude Code agent pattern)
-tm --api http://tasks.k8s.ecafe.org add "Reply to John re: proposal !2 #email ++john ^friday <cli.claude-code.taskmgt"
-tm --api http://tasks.k8s.ecafe.org add "Review invoice from Acme #email #finance !1 <cli.claude-code.taskmgt"
+tm --api http://tasks.k8s.ecafe.org add "Reply to John re: proposal !2 #email ++john ^friday <cli.claude-code.tm"
+tm --api http://tasks.k8s.ecafe.org add "Review invoice from Acme #email #finance !1 <cli.claude-code.tm"
 
 # Review email tasks
 tm --api http://tasks.k8s.ecafe.org list --tag email

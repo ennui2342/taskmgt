@@ -15,8 +15,8 @@ jobs:
 
       - name: API tests (dependencies from uv.lock, as the image installs them)
         run: |
-          docker build --target test -f Dockerfile.api -t taskmgt-api-test .
-          docker run --rm taskmgt-api-test
+          docker build --target test -f Dockerfile.api -t tm-api-test .
+          docker run --rm tm-api-test
 
       - uses: actions/setup-node@v4
         with:

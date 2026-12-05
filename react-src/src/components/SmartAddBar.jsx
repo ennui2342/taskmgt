@@ -14,7 +14,7 @@ export default function SmartAddBar({ seed = '' }) {
     const extra = seedTokens.filter(tok => !trimmed.includes(tok)).join(' ')
     const withExtra = extra ? `${trimmed} ${extra}` : trimmed
     // Append provenance token if not already present
-    const final = withExtra.split('\n')[0].includes('<') ? withExtra : `${withExtra} <web.taskmgt`
+    const final = withExtra.split('\n')[0].includes('<') ? withExtra : `${withExtra} <web.tm`
     await createTask.mutateAsync(final)
     setText('')
   }

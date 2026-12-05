@@ -1,4 +1,4 @@
-"""tm — CLI for the taskmgt REST API.
+"""tm — CLI for the tm REST API.
 
 Designed for use by AI agents. Defaults to JSON output on stdout.
 Errors go to stderr with exit code 1.
@@ -390,7 +390,7 @@ def cmd_filter_delete(args) -> None:
 def main():
     parser = argparse.ArgumentParser(
         prog="tm",
-        description="Task management CLI for the taskmgt API.",
+        description="Task management CLI for the tm API.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Configuration:\n"

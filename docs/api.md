@@ -67,7 +67,7 @@ Provenance is embedded directly in the task text by the client using the `<sourc
 |---|---|---|
 | CLI (direct human use) | `<cli.ennui2342` | `>cli.ennui2342` |
 | CLI (via Claude Code agent) | `<cli.claude-code.ennui2342` | `>cli.claude-code.ennui2342` |
-| Web frontend | `<web.taskmgt` | `>web.taskmgt` |
+| Web frontend | `<web.tm` | `>web.tm` |
 | aswarm pipeline | `<aswarm.researcher.analyse` | `>aswarm.researcher.analyse` |
 
 **Client responsibility**: embed the provenance token in the task text before sending. The API stamps `:timestamp` onto it.

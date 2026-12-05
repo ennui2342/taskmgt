@@ -9,7 +9,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_PREFIX: ghcr.io/ennui2342/taskmgt
+  IMAGE_PREFIX: ghcr.io/ennui2342/tm
 
 jobs:
   build:
@@ -124,9 +124,9 @@ jobs:
           fi
           if [ "$FAILED" = "true" ]; then
             payload=$(jq -n --arg url "$RUN_URL" --arg br "$BRANCH" \
-              '{embeds:[{title:"❌ taskmgt build failed",description:("Push to `\($br)` failed — no deployment. [View logs](\($url))"),color:15158332,footer:{text:"github.com/ennui2342/taskmgt"}}]}')
+              '{embeds:[{title:"❌ tm build failed",description:("Push to `\($br)` failed — no deployment. [View logs](\($url))"),color:15158332,footer:{text:"github.com/ennui2342/tm"}}]}')
           else
             payload=$(jq -n --arg tag "$TAG" --arg about "$ABOUT" \
-              '{embeds:[{title:"✅ taskmgt deployed",description:((if $about != "" then $about + "\n" else "" end) + "Image tag `\($tag)` pushed — Flux will reconcile shortly."),color:3066993,footer:{text:"github.com/ennui2342/taskmgt"}}]}')
+              '{embeds:[{title:"✅ tm deployed",description:((if $about != "" then $about + "\n" else "" end) + "Image tag `\($tag)` pushed — Flux will reconcile shortly."),color:3066993,footer:{text:"github.com/ennui2342/tm"}}]}')
           fi
           curl -sf -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d "$payload"

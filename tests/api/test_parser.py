@@ -76,7 +76,7 @@ def test_stamp_bare_actor_token():
     assert f">cli.claude-code.ennui2342:{TSZ}" in stamp_completion("Task >cli.claude-code.ennui2342", TS)
 
 def test_stamp_web_actor_token():
-    assert f">web.taskmgt:{TSZ}" in stamp_completion("Task §closed >web.taskmgt", TS)
+    assert f">web.tm:{TSZ}" in stamp_completion("Task §closed >web.tm", TS)
 
 def test_stamp_fallback_when_no_actor():
     """No >actor token — injects >:timestamp."""
