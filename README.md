@@ -58,7 +58,7 @@ See [`docs/api.md`](docs/api.md#filter-syntax) for the full filter reference.
 | `/view/location?location=<name>` | Tasks at a specific location |
 | `/favourite/<idx>` | Saved filter by index |
 
-Append `?task=<id>` to any view URL to open a specific task directly, e.g. `/view/all?task=42`.
+Append `?task=<id>` (the task's UUID) to any view URL to open a specific task directly, e.g. `/view/all?task=61f1ec50-0898-4c1e-9a7a-3f2b1d0e5c11`. On the mobile layout this opens straight onto the task's detail pane.
 
 Task notes (lines 2+ of the task text) are rendered as full markdown — bold, italic, headings, lists, inline code, and `[label](url)` links are all supported. Links open in a new tab.
 
