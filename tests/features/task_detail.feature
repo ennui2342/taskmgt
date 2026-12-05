@@ -21,3 +21,15 @@ Feature: Task detail panel
     Given the task store is empty
     When I visit the All Tasks view
     Then the detail panel shows "Select a task to view details"
+
+  Scenario: A ?task= deep link opens that task's detail
+    Given the task store has an open task "Linked from Discord #ops"
+    And the task store has an open task "Some other task"
+    When I open the All Tasks view with a deep link to "Linked from Discord"
+    Then the detail panel shows "Linked from Discord"
+
+  Scenario: A ?task= deep link opens that task's detail on mobile
+    Given the task store has an open task "Linked from Discord #ops"
+    And the task store has an open task "Some other task"
+    When I open the All Tasks view on a phone with a deep link to "Linked from Discord"
+    Then the mobile detail pane shows "Linked from Discord"

@@ -14,15 +14,20 @@ export default function MainPanel({ favourite, mobile, selectedId: controlledId,
   const location = searchParams.get('location')
   const taskParam = searchParams.get('task')
 
-  const [_selectedId, _setSelectedId] = useState(() => taskParam ? parseInt(taskParam) : null)
+  const [_selectedId, _setSelectedId] = useState(() => taskParam || null)  // task ids are UUID strings
   const selectedId = mobile ? controlledId : _selectedId
   const [showClosed, setShowClosed] = useState(false)
 
-  const isFirstRender = useRef(true)
+  // Clear the selection when the view changes, but not on mount: a ?task= deep
+  // link must survive. Compare with the previous view rather than using a
+  // first-render flag, which StrictMode's double-run of effects defeats.
+  const viewKey = JSON.stringify([view, tag, location, idx])
+  const prevViewKey = useRef(viewKey)
   useEffect(() => {
-    if (isFirstRender.current) { isFirstRender.current = false; return }
+    if (prevViewKey.current === viewKey) return
+    prevViewKey.current = viewKey
     _setSelectedId(null); setShowClosed(false)
-  }, [view, tag, location, idx])
+  }, [viewKey])
 
   const { data: favs = [] } = useFilters()
 

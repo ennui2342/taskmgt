@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import MainPanel from './MainPanel'
 import TaskDetail from './TaskDetail'
 import { useTask, useCloseTask } from '../hooks'
 
 export default function MobileShell() {
-  const [pane, setPane] = useState(0)
-  const [selectedId, setSelectedId] = useState(null)
+  // A deep link (?task=<uuid>) opens straight onto that task's detail pane
+  const [searchParams] = useSearchParams()
+  const taskParam = searchParams.get('task')
+  const [pane, setPane] = useState(() => (taskParam ? 2 : 0))
+  const [selectedId, setSelectedId] = useState(() => taskParam || null)
   const location = useLocation()
   const prevPath = useRef(location.pathname + location.search)
   const containerRef = useRef(null)
